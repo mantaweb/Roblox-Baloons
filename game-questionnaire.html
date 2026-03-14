@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎈 מסיבת הבלונים - שאלון עיצוב המשחק</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --candy-pink: #FF6B9D;
+    --candy-purple: #C44DFF;
+    --candy-blue: #4DABFF;
+    --candy-green: #4DFFB8;
+    --candy-yellow: #FFD94D;
+    --candy-orange: #FF8C4D;
+    --bg-dark: #1a0a2e;
+    --bg-card: rgba(255,255,255,0.08);
+    --text-light: #f0e6ff;
+  }
+
+  body {
+    font-family: 'Rubik', sans-serif;
+    background: var(--bg-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--text-light);
+  }
+
+  /* Animated background */
+  .bg-animation {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .balloon {
+    position: absolute; bottom: -100px; font-size: 40px;
+    animation: floatUp linear infinite; opacity: 0.3;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+    50% { opacity: 0.5; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .candy-particle {
+    position: absolute; font-size: 24px;
+    animation: drift linear infinite; opacity: 0.2;
+  }
+  @keyframes drift {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(-200px, -100vh) rotate(720deg); }
+  }
+
+  /* Main container */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 800px; margin: 0 auto; padding: 20px;
+  }
+
+  /* Hero section */
+  .hero {
+    text-align: center; padding: 40px 20px;
+    background: linear-gradient(135deg, rgba(196,77,255,0.2), rgba(255,107,157,0.2));
+    border-radius: 30px; margin-bottom: 30px;
+    border: 2px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+  }
+  .hero h1 {
+    font-size: 2.8em; font-weight: 900;
+    background: linear-gradient(135deg, var(--candy-pink), var(--candy-purple), var(--candy-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 10px; line-height: 1.3;
+  }
+  .hero .subtitle {
+    font-size: 1.2em; color: rgba(255,255,255,0.7); margin-bottom: 20px;
+  }
+  .hero .emoji-row { font-size: 2.5em; margin: 15px 0; }
+
+  /* Progress bar */
+  .progress-container {
+    background: rgba(255,255,255,0.1); border-radius: 20px;
+    padding: 15px 25px; margin-bottom: 25px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .progress-header {
+    display: flex; justify-content: space-between; margin-bottom: 8px;
+    font-size: 0.9em; color: rgba(255,255,255,0.6);
+  }
+  .progress-bar {
+    height: 12px; background: rgba(255,255,255,0.1);
+    border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 10px; transition: width 0.6s ease;
+    background: linear-gradient(90deg, var(--candy-purple), var(--candy-pink), var(--candy-orange));
+  }
+  .step-dots {
+    display: flex; justify-content: space-between; margin-top: 10px;
+  }
+  .step-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); display: flex; align-items: center;
+    justify-content: center; font-size: 0.75em; font-weight: 700;
+    transition: all 0.3s; cursor: default;
+  }
+  .step-dot.active {
+    background: linear-gradient(135deg, var(--candy-purple), var(--candy-pink));
+    transform: scale(1.2); box-shadow: 0 0 15px rgba(196,77,255,0.5);
+  }
+  .step-dot.completed {
+    background: var(--candy-green); color: #1a0a2e;
+  }
+
+  /* Sections */
+  .section {
+    display: none; animation: fadeIn 0.5s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-card {
+    background: var(--bg-card); border-radius: 24px;
+    padding: 35px; margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+  }
+  .section-card h2 {
+    font-size: 1.6em; margin-bottom: 5px;
+    background: linear-gradient(135deg, var(--candy-yellow), var(--candy-orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .section-card .section-desc {
+    color: rgba(255,255,255,0.5); margin-bottom: 25px; font-size: 0.95em;
+  }
+
+  /* Question styles */
+  .question {
+    margin-bottom: 28px;
+  }
+  .question label {
+    display: block; font-size: 1.05em; font-weight: 600;
+    margin-bottom: 12px; color: #e8d5ff;
+  }
+  .question label .q-emoji { margin-left: 8px; font-size: 1.2em; }
+
+  /* Option cards */
+  .options-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .options-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+  .option-card {
+    background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 18px; text-align: center;
+    cursor: pointer; transition: all 0.3s; position: relative;
+  }
+  .option-card:hover {
+    border-color: rgba(196,77,255,0.5);
+    background: rgba(196,77,255,0.1);
+    transform: translateY(-3px);
+  }
+  .option-card.selected {
+    border-color: var(--candy-purple);
+    background: linear-gradient(135deg, rgba(196,77,255,0.2), rgba(255,107,157,0.15));
+    box-shadow: 0 0 20px rgba(196,77,255,0.3);
+  }
+  .option-card .opt-emoji { font-size: 2em; display: block; margin-bottom: 8px; }
+  .option-card .opt-title { font-weight: 700; font-size: 1em; margin-bottom: 4px; }
+  .option-card .opt-desc { font-size: 0.8em; color: rgba(255,255,255,0.5); }
+
+  /* Text inputs */
+  .text-input {
+    width: 100%; background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.1); border-radius: 14px;
+    padding: 14px 18px; color: var(--text-light); font-family: 'Rubik';
+    font-size: 1em; resize: vertical; min-height: 50px;
+    transition: border-color 0.3s;
+  }
+  .text-input:focus {
+    outline: none; border-color: var(--candy-purple);
+    box-shadow: 0 0 15px rgba(196,77,255,0.2);
+  }
+  .text-input::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* Range slider */
+  .slider-container {
+    display: flex; align-items: center; gap: 15px;
+  }
+  .slider-container input[type="range"] {
+    flex: 1; -webkit-appearance: none; height: 8px;
+    background: rgba(255,255,255,0.15); border-radius: 10px; outline: none;
+  }
+  .slider-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--candy-purple), var(--candy-pink));
+    border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 10px rgba(196,77,255,0.5);
+  }
+  .slider-value {
+    background: rgba(196,77,255,0.2); padding: 6px 14px;
+    border-radius: 10px; font-weight: 700; min-width: 40px; text-align: center;
+  }
+
+  /* Checkbox group */
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .check-item {
+    background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 10px 18px; cursor: pointer;
+    transition: all 0.3s; display: flex; align-items: center; gap: 8px;
+  }
+  .check-item:hover { border-color: rgba(196,77,255,0.4); }
+  .check-item.selected {
+    border-color: var(--candy-green);
+    background: rgba(77,255,184,0.1);
+  }
+  .check-item .check-icon {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid rgba(255,255,255,0.3); display: flex;
+    align-items: center; justify-content: center; font-size: 0.8em;
+    transition: all 0.3s;
+  }
+  .check-item.selected .check-icon {
+    background: var(--candy-green); border-color: var(--candy-green); color: #1a0a2e;
+  }
+
+  /* Navigation buttons */
+  .nav-buttons {
+    display: flex; justify-content: space-between; gap: 15px;
+    margin-top: 25px;
+  }
+  .btn {
+    padding: 14px 35px; border-radius: 16px; border: none;
+    font-family: 'Rubik'; font-size: 1.05em; font-weight: 700;
+    cursor: pointer; transition: all 0.3s; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .btn-next {
+    background: linear-gradient(135deg, var(--candy-purple), var(--candy-pink));
+    color: white; margin-right: auto;
+    box-shadow: 0 4px 20px rgba(196,77,255,0.4);
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(196,77,255,0.6); }
+  .btn-prev {
+    background: rgba(255,255,255,0.1); color: var(--text-light);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-prev:hover { background: rgba(255,255,255,0.15); }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--candy-green), #00c9a7);
+    color: #1a0a2e; width: 100%; justify-content: center;
+    font-size: 1.2em; padding: 18px;
+    box-shadow: 0 4px 25px rgba(77,255,184,0.4);
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(77,255,184,0.6); }
+
+  /* Results */
+  .results-card {
+    background: linear-gradient(135deg, rgba(77,255,184,0.1), rgba(77,219,255,0.1));
+    border: 2px solid rgba(77,255,184,0.3); border-radius: 24px;
+    padding: 40px; text-align: center;
+  }
+  .results-card h2 {
+    font-size: 2em;
+    background: linear-gradient(135deg, var(--candy-green), var(--candy-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .results-summary {
+    background: rgba(0,0,0,0.3); border-radius: 16px;
+    padding: 25px; margin: 20px 0; text-align: right;
+    max-height: 500px; overflow-y: auto;
+  }
+  .results-summary h3 {
+    color: var(--candy-yellow); margin: 15px 0 8px; font-size: 1.1em;
+  }
+  .results-summary p {
+    color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 5px;
+  }
+  .copy-btn {
+    background: linear-gradient(135deg, var(--candy-purple), var(--candy-blue));
+    color: white; border: none; padding: 12px 30px; border-radius: 14px;
+    font-family: 'Rubik'; font-weight: 700; font-size: 1em;
+    cursor: pointer; margin-top: 15px; transition: all 0.3s;
+  }
+  .copy-btn:hover { transform: scale(1.05); }
+
+  /* Who is answering */
+  .who-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.08); border-radius: 20px;
+    padding: 4px 14px; font-size: 0.8em; margin-bottom: 15px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.8em; }
+    .options-grid { grid-template-columns: 1fr; }
+    .options-grid.three-col { grid-template-columns: 1fr; }
+    .section-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-animation" id="bgAnimation"></div>
+
+<div class="container">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="emoji-row">🎈🍭🧙‍♂️✨🎮</div>
+    <h1>מסיבת הבלונים בארץ הממתקים</h1>
+    <div class="subtitle">שאלון עיצוב המשחק - בואו נבנה ביחד!</div>
+    <div style="color:rgba(255,255,255,0.4); font-size:0.85em;">שבו כמשפחה וענו על השאלות - כל תשובה עוזרת לנו לבנות את המשחק המושלם 💜</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-container">
+    <div class="progress-header">
+      <span id="stepLabel">שלב 1 מתוך 7</span>
+      <span id="stepPercent">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+    <div class="step-dots" id="stepDots"></div>
+  </div>
+
+  <!-- STEP 1: Who are the players -->
+  <div class="section active" id="step1">
+    <div class="section-card">
+      <h2>🎮 שלב 1: מי משחק?</h2>
+      <div class="section-desc">ספרו לנו על עצמכם כשחקנים</div>
+
+      <div class="question">
+        <label>👧 מה השם של הבת? (בת 12)<span class="q-emoji"></span></label>
+        <input type="text" class="text-input" id="daughterName" placeholder="...הכניסו שם">
+      </div>
+
+      <div class="question">
+        <label>👦 מה השם של הבן? (בן 7)<span class="q-emoji"></span></label>
+        <input type="text" class="text-input" id="sonName" placeholder="...הכניסו שם">
+      </div>
+
+      <div class="question">
+        <label>כמה ניסיון יש לכם ברובלוקס?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'experience')">
+            <span class="opt-emoji">🌱</span>
+            <div class="opt-title">מתחילים</div>
+            <div class="opt-desc">רק התחלנו לשחק</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'experience')">
+            <span class="opt-emoji">⭐</span>
+            <div class="opt-title">בינוניים</div>
+            <div class="opt-desc">משחקים כמה חודשים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'experience')">
+            <span class="opt-emoji">🏆</span>
+            <div class="opt-title">מנוסים</div>
+            <div class="opt-desc">משחקים כבר הרבה זמן</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'experience')">
+            <span class="opt-emoji">👑</span>
+            <div class="opt-title">מומחים</div>
+            <div class="opt-desc">יודעים הכל על רובלוקס!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>מה המשחקים האהובים עליכם ברובלוקס? (בחרו כמה שרוצים)</label>
+        <div class="checkbox-group" id="favGames">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Adopt Me
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Brookhaven
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Tower of Hell
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Blox Fruits
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Murder Mystery
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Natural Disaster
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Piggy
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>Royal High
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>יש עוד משחקים שאתם אוהבים? כתבו כאן:</label>
+        <input type="text" class="text-input" id="otherGames" placeholder="...למשל: Pet Simulator, Bee Swarm">
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" onclick="nextStep()">הבא ← 🚀</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Game Style -->
+  <div class="section" id="step2">
+    <div class="section-card">
+      <h2>🎨 שלב 2: סגנון המשחק</h2>
+      <div class="section-desc">איך אתם רוצים שהמשחק ייראה ויתנהג?</div>
+
+      <div class="question">
+        <label>איזה סוג משחק הכי מעניין אתכם?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'gameType')">
+            <span class="opt-emoji">🗺️</span>
+            <div class="opt-title">הרפתקאות</div>
+            <div class="opt-desc">חקירת עולמות ופתרון חידות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'gameType')">
+            <span class="opt-emoji">🏃</span>
+            <div class="opt-title">Obby / פלטפורמר</div>
+            <div class="opt-desc">קפיצות ומכשולים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'gameType')">
+            <span class="opt-emoji">🧩</span>
+            <div class="opt-title">חידות ופאזלים</div>
+            <div class="opt-desc">חשיבה ופתרון בעיות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'gameType')">
+            <span class="opt-emoji">🎭</span>
+            <div class="opt-title">שילוב של הכל!</div>
+            <div class="opt-desc">קצת מכל דבר</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>איזה מצב משחק תרצו?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'playMode')">
+            <span class="opt-emoji">👤</span>
+            <div class="opt-title">שחקן יחיד</div>
+            <div class="opt-desc">כל אחד משחק לבד</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'playMode')">
+            <span class="opt-emoji">👥</span>
+            <div class="opt-title">שיתוף פעולה</div>
+            <div class="opt-desc">משחקים ביחד כצוות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'playMode')">
+            <span class="opt-emoji">⚔️</span>
+            <div class="opt-title">תחרותי</div>
+            <div class="opt-desc">מי יגיע ראשון?</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'playMode')">
+            <span class="opt-emoji">🔄</span>
+            <div class="opt-title">שניהם!</div>
+            <div class="opt-desc">שיתוף פעולה + תחרות</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>כמה קשה אתם רוצים שהמשחק יהיה?</label>
+        <div class="slider-container">
+          <span>😊 קל</span>
+          <input type="range" min="1" max="5" value="3" id="difficulty" oninput="updateSlider(this)">
+          <span>🔥 קשה</span>
+          <div class="slider-value" id="difficultyVal">3</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>איזה סגנון גרפי אתם אוהבים?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'artStyle')">
+            <span class="opt-emoji">🌈</span>
+            <div class="opt-title">צבעוני ומצויר</div>
+            <div class="opt-desc">קריקטורה שמחה</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'artStyle')">
+            <span class="opt-emoji">✨</span>
+            <div class="opt-title">קסום ונוצץ</div>
+            <div class="opt-desc">אפקטים מיוחדים ואורות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'artStyle')">
+            <span class="opt-emoji">🎃</span>
+            <div class="opt-title">מצחיק-מפחיד</div>
+            <div class="opt-desc">קצת מפחיד אבל בכיף</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'artStyle')">
+            <span class="opt-emoji">🏰</span>
+            <div class="opt-title">פנטזיה קסומה</div>
+            <div class="opt-desc">עולם אגדות</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" onclick="nextStep()">הבא ← 🚀</button>
+      <button class="btn btn-prev" onclick="prevStep()">→ חזרה</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Character -->
+  <div class="section" id="step3">
+    <div class="section-card">
+      <h2>🦸 שלב 3: הגיבור שלנו</h2>
+      <div class="section-desc">בואו נעצב את הדמות הראשית!</div>
+
+      <div class="question">
+        <label>האם אתם אוהבים את "מקסי הקסום" או רוצים דמות אחרת?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'heroChoice')">
+            <span class="opt-emoji">🧙‍♂️</span>
+            <div class="opt-title">מקסי מושלם!</div>
+            <div class="opt-desc">אוהבים את הקוסם</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'heroChoice')">
+            <span class="opt-emoji">🧙‍♀️</span>
+            <div class="opt-title">קוסמת במקום קוסם</div>
+            <div class="opt-desc">נעדיף דמות נקבה</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'heroChoice')">
+            <span class="opt-emoji">🎭</span>
+            <div class="opt-title">לבחור את הדמות</div>
+            <div class="opt-desc">שכל שחקן יבחר</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'heroChoice')">
+            <span class="opt-emoji">💡</span>
+            <div class="opt-title">רעיון אחר!</div>
+            <div class="opt-desc">יש לנו רעיון משלנו</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>אם בחרתם "רעיון אחר" - ספרו לנו!</label>
+        <textarea class="text-input" id="heroIdea" placeholder="איזו דמות אתם חולמים עליה?" rows="3"></textarea>
+      </div>
+
+      <div class="question">
+        <label>איזה כוחות מיוחדים הדמות צריכה? (בחרו כמה שרוצים)</label>
+        <div class="checkbox-group" id="heroPowers">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🪄 קסמים צבעוניים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🦅 עפיפה
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>💨 מהירות-על
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🛡️ מגן קסום
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>👻 להיעלם
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🔮 לראות דברים נסתרים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🧲 כוח משיכה
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🌊 שליטה באלמנטים
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>האם רוצים שאפשר יהיה להתאים את הדמות? (בגדים, צבעים)</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'customization')">
+            <span class="opt-emoji">👕</span>
+            <div class="opt-title">כן, התאמה מלאה!</div>
+            <div class="opt-desc">בגדים, צבעים, אביזרים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'customization')">
+            <span class="opt-emoji">🎨</span>
+            <div class="opt-title">קצת התאמה</div>
+            <div class="opt-desc">רק צבעים ואביזרים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'customization')">
+            <span class="opt-emoji">✅</span>
+            <div class="opt-title">דמות קבועה</div>
+            <div class="opt-desc">הדמות כבר מושלמת</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" onclick="nextStep()">הבא ← 🚀</button>
+      <button class="btn btn-prev" onclick="prevStep()">→ חזרה</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: World & Levels -->
+  <div class="section" id="step4">
+    <div class="section-card">
+      <h2>🌍 שלב 4: העולם והשלבים</h2>
+      <div class="section-desc">איך נראה עולם ארץ הממתקים?</div>
+
+      <div class="question">
+        <label>אהבתם את 3 השלבים שתכננו? מה אתם חושבים?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'levelsApproval')">
+            <span class="opt-emoji">💯</span>
+            <div class="opt-title">מושלם!</div>
+            <div class="opt-desc">בדיוק מה שרצינו</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'levelsApproval')">
+            <span class="opt-emoji">🔧</span>
+            <div class="opt-title">טוב עם שינויים</div>
+            <div class="opt-desc">רוצים לשנות קצת</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'levelsApproval')">
+            <span class="opt-emoji">💡</span>
+            <div class="opt-title">יש לנו רעיונות!</div>
+            <div class="opt-desc">רוצים שלבים אחרים</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>אם רוצים שינויים - ספרו לנו!</label>
+        <textarea class="text-input" id="levelChanges" placeholder="מה הייתם רוצים לשנות או להוסיף?" rows="3"></textarea>
+      </div>
+
+      <div class="question">
+        <label>כמה שלבים אתם רוצים שיהיו במשחק?</label>
+        <div class="slider-container">
+          <span>3 שלבים</span>
+          <input type="range" min="3" max="15" value="5" id="numLevels" oninput="updateSlider(this)">
+          <span>15 שלבים</span>
+          <div class="slider-value" id="numLevelsVal">5</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>איזה סוגי אתגרים אתם רוצים בשלבים? (בחרו כמה שרוצים)</label>
+        <div class="checkbox-group" id="challenges">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🧩 חידות חשיבה
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🏃 ריצה וקפיצות
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🔍 חיפוש אוצרות
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>⏱️ מרוץ נגד הזמן
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🎯 מטרות וקליעה
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🤝 שיתוף פעולה
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🎪 מיני-משחקים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🏗️ בנייה ויצירה
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>איזה עולמות נוספים תרצו מעבר לממתקים?</label>
+        <div class="checkbox-group" id="extraWorlds">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🌊 עולם מתחת למים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>☁️ עולם בעננים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🌋 עולם הרי געש
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>❄️ עולם קרח
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🌙 עולם חלומות
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🎪 לונה פארק קסום
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" onclick="nextStep()">הבא ← 🚀</button>
+      <button class="btn btn-prev" onclick="prevStep()">→ חזרה</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Items & Rewards -->
+  <div class="section" id="step5">
+    <div class="section-card">
+      <h2>💎 שלב 5: פריטים ופרסים</h2>
+      <div class="section-desc">מה נאסוף ומה נרוויח במשחק?</div>
+
+      <div class="question">
+        <label>אהבתם את הפריטים המיוחדים שתכננו?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'itemsApproval')">
+            <span class="opt-emoji">❤️</span>
+            <div class="opt-title">אוהבים את כולם!</div>
+            <div class="opt-desc">השרביט, המפתח, ממתק הכוח, הבלון</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'itemsApproval')">
+            <span class="opt-emoji">➕</span>
+            <div class="opt-title">רוצים עוד!</div>
+            <div class="opt-desc">יש לנו רעיונות לעוד פריטים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'itemsApproval')">
+            <span class="opt-emoji">🔄</span>
+            <div class="opt-title">רוצים להחליף</div>
+            <div class="opt-desc">יש לנו רעיונות אחרים</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>רעיונות לפריטים נוספים?</label>
+        <textarea class="text-input" id="extraItems" placeholder="ספרו על פריטים שהייתם רוצים במשחק..." rows="3"></textarea>
+      </div>
+
+      <div class="question">
+        <label>איזו מערכת פרסים תרצו? (בחרו כמה שרוצים)</label>
+        <div class="checkbox-group" id="rewards">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🪙 מטבעות לאסוף
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>⭐ כוכבות דירוג
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🏆 הישגים ותגים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>👕 בגדים ואביזרים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🐾 חיות מחמד
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🏠 בית מותאם אישית
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>📊 לוח תוצאות
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🎁 פרסים יומיים
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>האם רוצים חנות במשחק?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'shop')">
+            <span class="opt-emoji">🏪</span>
+            <div class="opt-title">כן! עם Robux</div>
+            <div class="opt-desc">חנות עם מטבע אמיתי</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'shop')">
+            <span class="opt-emoji">🪙</span>
+            <div class="opt-title">רק מטבעות משחק</div>
+            <div class="opt-desc">בלי כסף אמיתי</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'shop')">
+            <span class="opt-emoji">🚫</span>
+            <div class="opt-title">בלי חנות</div>
+            <div class="opt-desc">הכל מרוויחים במשחק</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" onclick="nextStep()">הבא ← 🚀</button>
+      <button class="btn btn-prev" onclick="prevStep()">→ חזרה</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: Enemies & Story -->
+  <div class="section" id="step6">
+    <div class="section-card">
+      <h2>👿 שלב 6: האויבים והסיפור</h2>
+      <div class="section-desc">בואו נדבר על האתגרים והעלילה!</div>
+
+      <div class="question">
+        <label>מה אתם חושבים על רוחות הרפאים המתוקות?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'enemyStyle')">
+            <span class="opt-emoji">👻</span>
+            <div class="opt-title">אוהבים!</div>
+            <div class="opt-desc">רוחות שובבות ומצחיקות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'enemyStyle')">
+            <span class="opt-emoji">🤖</span>
+            <div class="opt-title">רובוטי ממתקים</div>
+            <div class="opt-desc">מכונות שובבות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'enemyStyle')">
+            <span class="opt-emoji">🐉</span>
+            <div class="opt-title">יצורים קסומים</div>
+            <div class="opt-desc">דרקונים ומפלצות חמודות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'enemyStyle')">
+            <span class="opt-emoji">🦹</span>
+            <div class="opt-title">בוס רע אחד</div>
+            <div class="opt-desc">מלך/מלכת הממתקים הרעים</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>איך רוצים להתגבר על האויבים?</label>
+        <div class="checkbox-group" id="combatStyle">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🧩 פתרון חידות
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🪄 הטלת קסמים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🏃 בריחה חכמה
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🤝 להפוך לחברים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>🎯 זריקת ממתקים
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-icon">✓</div>💃 ריקוד קסום
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>רוצים שתהיה עלילה/סיפור שמתפתח?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'storyDepth')">
+            <span class="opt-emoji">📖</span>
+            <div class="opt-title">כן! סיפור עמוק</div>
+            <div class="opt-desc">עלילה עם הפתעות</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'storyDepth')">
+            <span class="opt-emoji">📝</span>
+            <div class="opt-title">סיפור פשוט</div>
+            <div class="opt-desc">מספיק להבין את המטרה</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'storyDepth')">
+            <span class="opt-emoji">🎮</span>
+            <div class="opt-title">בלי סיפור</div>
+            <div class="opt-desc">רק לשחק ולהנות!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>רוצים להוסיף משהו לסיפור?</label>
+        <textarea class="text-input" id="storyIdeas" placeholder="רעיונות לעלילה, דמויות נוספות, אירועים מיוחדים..." rows="3"></textarea>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" onclick="nextStep()">הבא ← 🚀</button>
+      <button class="btn btn-prev" onclick="prevStep()">→ חזרה</button>
+    </div>
+  </div>
+
+  <!-- STEP 7: Final touches -->
+  <div class="section" id="step7">
+    <div class="section-card">
+      <h2>🎯 שלב 7: נגיעות אחרונות</h2>
+      <div class="section-desc">כמעט סיימנו! רק כמה דברים אחרונים</div>
+
+      <div class="question">
+        <label>אהבתם את השם "מסיבת הבלונים בארץ הממתקים"?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'nameApproval')">
+            <span class="opt-emoji">💜</span>
+            <div class="opt-title">מושלם!</div>
+            <div class="opt-desc">השם הזה מדהים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'nameApproval')">
+            <span class="opt-emoji">✏️</span>
+            <div class="opt-title">יש לנו שם אחר</div>
+            <div class="opt-desc">חשבנו על משהו יותר טוב</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>אם יש שם אחר - כתבו כאן:</label>
+        <input type="text" class="text-input" id="altName" placeholder="השם שבחרתם למשחק">
+      </div>
+
+      <div class="question">
+        <label>מה הדבר הכי חשוב לכם במשחק?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'priority')">
+            <span class="opt-emoji">🎨</span>
+            <div class="opt-title">שייראה יפה</div>
+            <div class="opt-desc">גרפיקה מדהימה</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'priority')">
+            <span class="opt-emoji">🎯</span>
+            <div class="opt-title">שיהיה כיף</div>
+            <div class="opt-desc">גיימפליי מהנה</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'priority')">
+            <span class="opt-emoji">🧩</span>
+            <div class="opt-title">שיהיה מאתגר</div>
+            <div class="opt-desc">חידות ואתגרים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'priority')">
+            <span class="opt-emoji">👨‍👩‍👧‍👦</span>
+            <div class="opt-title">שנוכל לשחק ביחד</div>
+            <div class="opt-desc">חוויה משפחתית</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>מוזיקה! איזה סגנון מוזיקה תרצו?</label>
+        <div class="options-grid">
+          <div class="option-card" onclick="selectOption(this, 'music')">
+            <span class="opt-emoji">🎵</span>
+            <div class="opt-title">שמחה ומקפיצה</div>
+            <div class="opt-desc">מוזיקה אנרגטית</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'music')">
+            <span class="opt-emoji">🎻</span>
+            <div class="opt-title">קסומה ורגועה</div>
+            <div class="opt-desc">מוזיקה של עולם קסום</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'music')">
+            <span class="opt-emoji">🎸</span>
+            <div class="opt-title">מגניבה ומודרנית</div>
+            <div class="opt-desc">ביטים חזקים</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'music')">
+            <span class="opt-emoji">🔇</span>
+            <div class="opt-title">בלי מוזיקת רקע</div>
+            <div class="opt-desc">רק אפקטים קוליים</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>משהו נוסף שרציתם להגיד? חלום גדול למשחק?</label>
+        <textarea class="text-input" id="finalDream" placeholder="כתבו כאן כל רעיון, חלום או בקשה מיוחדת... 💭" rows="4"></textarea>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-submit" onclick="submitForm()">🎈 סיימנו! בנו לנו את המשחק! 🎈</button>
+      <button class="btn btn-prev" onclick="prevStep()">→ חזרה</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="section" id="results">
+    <div class="results-card">
+      <h2>🎉 מדהים! התשובות שלכם נשמרו!</h2>
+      <p style="color:rgba(255,255,255,0.6); margin: 10px 0 20px;">
+        עכשיו קלוד יבנה לכם את המשחק המושלם בהתבסס על כל מה שסיפרתם!
+      </p>
+      <div class="results-summary" id="resultsSummary"></div>
+      <button class="copy-btn" onclick="copyResults()">📋 העתק את התוצאות</button>
+      <p style="color:rgba(255,255,255,0.4); margin-top:15px; font-size:0.85em;">
+        העתיקו את התוצאות והדביקו אותן לקלוד כדי שיבנה את המשחק! 🚀
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 7;
+  const answers = {};
+
+  // Create animated background
+  function createBackground() {
+    const bg = document.getElementById('bgAnimation');
+    const balloons = ['🎈','🎈','🎈','🎈','🎈'];
+    const candies = ['🍭','🍬','🍫','🧁','🍩','🍪','🎂','🍰'];
+
+    for (let i = 0; i < 12; i++) {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.textContent = balloons[i % balloons.length];
+      b.style.left = Math.random() * 100 + '%';
+      b.style.animationDuration = (8 + Math.random() * 12) + 's';
+      b.style.animationDelay = Math.random() * 10 + 's';
+      bg.appendChild(b);
+    }
+    for (let i = 0; i < 15; i++) {
+      const c = document.createElement('div');
+      c.className = 'candy-particle';
+      c.textContent = candies[i % candies.length];
+      c.style.left = Math.random() * 100 + '%';
+      c.style.top = Math.random() * 100 + '%';
+      c.style.animationDuration = (15 + Math.random() * 20) + 's';
+      c.style.animationDelay = Math.random() * 15 + 's';
+      bg.appendChild(c);
+    }
+  }
+
+  // Create step dots
+  function createStepDots() {
+    const container = document.getElementById('stepDots');
+    const emojis = ['🎮','🎨','🦸','🌍','💎','👿','🎯'];
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'step-dot' + (i === 1 ? ' active' : '');
+      dot.id = 'dot' + i;
+      dot.textContent = emojis[i-1];
+      container.appendChild(dot);
+    }
+  }
+
+  function updateProgress() {
+    const pct = Math.round(((currentStep - 1) / totalSteps) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('stepPercent').textContent = pct + '%';
+    document.getElementById('stepLabel').textContent = `שלב ${currentStep} מתוך ${totalSteps}`;
+
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'step-dot';
+      if (i < currentStep) dot.className += ' completed';
+      if (i === currentStep) dot.className += ' active';
+    }
+  }
+
+  function selectOption(el, group) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[group] = el.querySelector('.opt-title').textContent;
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('selected');
+  }
+
+  function updateSlider(el) {
+    document.getElementById(el.id + 'Val').textContent = el.value;
+  }
+
+  function getCheckedItems(groupId) {
+    const items = [];
+    document.getElementById(groupId).querySelectorAll('.check-item.selected').forEach(el => {
+      items.push(el.textContent.trim());
+    });
+    return items;
+  }
+
+  function nextStep() {
+    collectStepData();
+    if (currentStep < totalSteps) {
+      document.getElementById('step' + currentStep).classList.remove('active');
+      currentStep++;
+      document.getElementById('step' + currentStep).classList.add('active');
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 1) {
+      document.getElementById('step' + currentStep).classList.remove('active');
+      currentStep--;
+      document.getElementById('step' + currentStep).classList.add('active');
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function collectStepData() {
+    answers.daughterName = document.getElementById('daughterName').value;
+    answers.sonName = document.getElementById('sonName').value;
+    answers.otherGames = document.getElementById('otherGames').value;
+    answers.favGames = getCheckedItems('favGames');
+    answers.difficulty = document.getElementById('difficulty').value;
+    answers.heroIdea = document.getElementById('heroIdea').value;
+    answers.heroPowers = getCheckedItems('heroPowers');
+    answers.levelChanges = document.getElementById('levelChanges').value;
+    answers.numLevels = document.getElementById('numLevels').value;
+    answers.challenges = getCheckedItems('challenges');
+    answers.extraWorlds = getCheckedItems('extraWorlds');
+    answers.extraItems = document.getElementById('extraItems').value;
+    answers.rewardTypes = getCheckedItems('rewards');
+    answers.combatStyle = getCheckedItems('combatStyle');
+    answers.storyIdeas = document.getElementById('storyIdeas').value;
+    answers.altName = document.getElementById('altName').value;
+    answers.finalDream = document.getElementById('finalDream').value;
+  }
+
+  function submitForm() {
+    collectStepData();
+
+    document.getElementById('step' + currentStep).classList.remove('active');
+    document.getElementById('results').classList.add('active');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('stepPercent').textContent = '100%';
+    document.getElementById('stepLabel').textContent = 'הושלם! 🎉';
+
+    for (let i = 1; i <= totalSteps; i++) {
+      document.getElementById('dot' + i).className = 'step-dot completed';
+    }
+
+    const summary = generateSummary();
+    document.getElementById('resultsSummary').innerHTML = summary;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function generateSummary() {
+    let html = '<h3>👨‍👩‍👧‍👦 השחקנים</h3>';
+    html += `<p>בת: ${answers.daughterName || 'לא צוין'} (12) | בן: ${answers.sonName || 'לא צוין'} (7)</p>`;
+    html += `<p>ניסיון: ${answers.experience || 'לא צוין'}</p>`;
+    if (answers.favGames && answers.favGames.length) html += `<p>משחקים אהובים: ${answers.favGames.join(', ')}</p>`;
+    if (answers.otherGames) html += `<p>משחקים נוספים: ${answers.otherGames}</p>`;
+
+    html += '<h3>🎨 סגנון המשחק</h3>';
+    html += `<p>סוג: ${answers.gameType || 'לא צוין'}</p>`;
+    html += `<p>מצב משחק: ${answers.playMode || 'לא צוין'}</p>`;
+    html += `<p>רמת קושי: ${answers.difficulty || 3}/5</p>`;
+    html += `<p>סגנון גרפי: ${answers.artStyle || 'לא צוין'}</p>`;
+
+    html += '<h3>🦸 הגיבור</h3>';
+    html += `<p>בחירת דמות: ${answers.heroChoice || 'לא צוין'}</p>`;
+    if (answers.heroIdea) html += `<p>רעיון לדמות: ${answers.heroIdea}</p>`;
+    if (answers.heroPowers && answers.heroPowers.length) html += `<p>כוחות: ${answers.heroPowers.join(', ')}</p>`;
+    html += `<p>התאמה אישית: ${answers.customization || 'לא צוין'}</p>`;
+
+    html += '<h3>🌍 עולם ושלבים</h3>';
+    html += `<p>שלבים מתוכננים: ${answers.levelsApproval || 'לא צוין'}</p>`;
+    if (answers.levelChanges) html += `<p>שינויים: ${answers.levelChanges}</p>`;
+    html += `<p>מספר שלבים: ${answers.numLevels || 5}</p>`;
+    if (answers.challenges && answers.challenges.length) html += `<p>סוגי אתגרים: ${answers.challenges.join(', ')}</p>`;
+    if (answers.extraWorlds && answers.extraWorlds.length) html += `<p>עולמות נוספים: ${answers.extraWorlds.join(', ')}</p>`;
+
+    html += '<h3>💎 פריטים ופרסים</h3>';
+    html += `<p>פריטים: ${answers.itemsApproval || 'לא צוין'}</p>`;
+    if (answers.extraItems) html += `<p>פריטים נוספים: ${answers.extraItems}</p>`;
+    if (answers.rewardTypes && answers.rewardTypes.length) html += `<p>מערכת פרסים: ${answers.rewardTypes.join(', ')}</p>`;
+    html += `<p>חנות: ${answers.shop || 'לא צוין'}</p>`;
+
+    html += '<h3>👿 אויבים וסיפור</h3>';
+    html += `<p>סגנון אויבים: ${answers.enemyStyle || 'לא צוין'}</p>`;
+    if (answers.combatStyle && answers.combatStyle.length) html += `<p>דרך התמודדות: ${answers.combatStyle.join(', ')}</p>`;
+    html += `<p>עומק סיפור: ${answers.storyDepth || 'לא צוין'}</p>`;
+    if (answers.storyIdeas) html += `<p>רעיונות לסיפור: ${answers.storyIdeas}</p>`;
+
+    html += '<h3>🎯 נגיעות אחרונות</h3>';
+    html += `<p>שם המשחק: ${answers.nameApproval || 'לא צוין'}${answers.altName ? ' - ' + answers.altName : ''}</p>`;
+    html += `<p>עדיפות: ${answers.priority || 'לא צוין'}</p>`;
+    html += `<p>מוזיקה: ${answers.music || 'לא צוין'}</p>`;
+    if (answers.finalDream) html += `<p>חלום: ${answers.finalDream}</p>`;
+
+    return html;
+  }
+
+  function copyResults() {
+    collectStepData();
+    let text = '=== תוצאות שאלון עיצוב המשחק: מסיבת הבלונים בארץ הממתקים ===\n\n';
+    text += `👨‍👩‍👧‍👦 השחקנים:\n`;
+    text += `בת: ${answers.daughterName || 'לא צוין'} (12) | בן: ${answers.sonName || 'לא צוין'} (7)\n`;
+    text += `ניסיון: ${answers.experience || 'לא צוין'}\n`;
+    if (answers.favGames && answers.favGames.length) text += `משחקים אהובים: ${answers.favGames.join(', ')}\n`;
+    if (answers.otherGames) text += `משחקים נוספים: ${answers.otherGames}\n`;
+
+    text += `\n🎨 סגנון המשחק:\n`;
+    text += `סוג: ${answers.gameType || 'לא צוין'}\n`;
+    text += `מצב משחק: ${answers.playMode || 'לא צוין'}\n`;
+    text += `רמת קושי: ${answers.difficulty || 3}/5\n`;
+    text += `סגנון גרפי: ${answers.artStyle || 'לא צוין'}\n`;
+
+    text += `\n🦸 הגיבור:\n`;
+    text += `בחירת דמות: ${answers.heroChoice || 'לא צוין'}\n`;
+    if (answers.heroIdea) text += `רעיון לדמות: ${answers.heroIdea}\n`;
+    if (answers.heroPowers && answers.heroPowers.length) text += `כוחות: ${answers.heroPowers.join(', ')}\n`;
+    text += `התאמה אישית: ${answers.customization || 'לא צוין'}\n`;
+
+    text += `\n🌍 עולם ושלבים:\n`;
+    text += `שלבים מתוכננים: ${answers.levelsApproval || 'לא צוין'}\n`;
+    if (answers.levelChanges) text += `שינויים: ${answers.levelChanges}\n`;
+    text += `מספר שלבים: ${answers.numLevels || 5}\n`;
+    if (answers.challenges && answers.challenges.length) text += `סוגי אתגרים: ${answers.challenges.join(', ')}\n`;
+    if (answers.extraWorlds && answers.extraWorlds.length) text += `עולמות נוספים: ${answers.extraWorlds.join(', ')}\n`;
+
+    text += `\n💎 פריטים ופרסים:\n`;
+    text += `פריטים: ${answers.itemsApproval || 'לא צוין'}\n`;
+    if (answers.extraItems) text += `פריטים נוספים: ${answers.extraItems}\n`;
+    if (answers.rewardTypes && answers.rewardTypes.length) text += `מערכת פרסים: ${answers.rewardTypes.join(', ')}\n`;
+    text += `חנות: ${answers.shop || 'לא צוין'}\n`;
+
+    text += `\n👿 אויבים וסיפור:\n`;
+    text += `סגנון אויבים: ${answers.enemyStyle || 'לא צוין'}\n`;
+    if (answers.combatStyle && answers.combatStyle.length) text += `דרך התמודדות: ${answers.combatStyle.join(', ')}\n`;
+    text += `עומק סיפור: ${answers.storyDepth || 'לא צוין'}\n`;
+    if (answers.storyIdeas) text += `רעיונות לסיפור: ${answers.storyIdeas}\n`;
+
+    text += `\n🎯 נגיעות אחרונות:\n`;
+    text += `שם: ${answers.nameApproval || 'לא צוין'}${answers.altName ? ' - ' + answers.altName : ''}\n`;
+    text += `עדיפות: ${answers.priority || 'לא צוין'}\n`;
+    text += `מוזיקה: ${answers.music || 'לא צוין'}\n`;
+    if (answers.finalDream) text += `חלום: ${answers.finalDream}\n`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✅ הועתק!';
+      setTimeout(() => btn.textContent = '📋 העתק את התוצאות', 2000);
+    });
+  }
+
+  // Init
+  createBackground();
+  createStepDots();
+</script>
+</body>
+</html>

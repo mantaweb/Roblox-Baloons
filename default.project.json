@@ -1,0 +1,32 @@
+{
+  "name": "ArthurMagicalWorld",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$path": "src/server"
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Modules": {
+        "$path": "src/shared/Modules"
+      },
+      "Events": {
+        "$className": "Folder"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$path": "src/client"
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "Levels": {
+        "$className": "Folder"
+      }
+    }
+  }
+}

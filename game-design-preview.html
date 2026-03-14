@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ארתור והעולם הקסום - עיצוב משחק</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.6;
+    padding: 24px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { text-align:center; font-size:36px; margin-bottom:8px; color:#c4b5fd; }
+  .subtitle { text-align:center; color:#94a3b8; margin-bottom:40px; font-size:16px; }
+
+  /* Architecture Section */
+  .arch-section {
+    background:#1e293b; border-radius:16px; padding:28px; margin:24px 0;
+    border:1px solid #334155;
+  }
+  .arch-section h2 { color:#7dd3fc; margin-bottom:16px; font-size:22px; }
+  .arch-tree {
+    font-family: 'Consolas', monospace; font-size:14px;
+    line-height:1.9; color:#cbd5e1; white-space:pre-wrap;
+    background:#0f172a; border-radius:12px; padding:20px;
+  }
+
+  /* Flow */
+  .flow { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:20px 0; }
+  .flow-step {
+    background:#7c3aed; color:white; padding:16px 20px; border-radius:12px;
+    min-width:130px; text-align:center;
+  }
+  .flow-step.blue { background:#2563eb; }
+  .flow-step.green { background:#059669; }
+  .flow-step.amber { background:#d97706; }
+  .flow-arrow { display:flex; align-items:center; font-size:24px; color:#7c3aed; }
+  .flow-step .icon { font-size:24px; }
+  .flow-step .label { font-weight:600; margin:4px 0; }
+  .flow-step .desc { font-size:12px; opacity:0.8; }
+
+  /* Systems Grid */
+  .systems { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin:20px 0; }
+  .system-card {
+    background:#0f172a; border-radius:12px; padding:20px;
+    border-right:4px solid #7c3aed;
+  }
+  .system-card.blue { border-right-color:#2563eb; }
+  .system-card.green { border-right-color:#059669; }
+  .system-card.amber { border-right-color:#f59e0b; }
+  .system-card h4 { margin-bottom:8px; }
+  .system-card ul { padding:0 16px; font-size:14px; color:#94a3b8; }
+  .system-card li { margin:4px 0; }
+
+  /* Levels */
+  .level { border-radius:16px; padding:28px; margin:24px 0; color:white; }
+  .level-1 { background:linear-gradient(135deg, #065f46, #047857); }
+  .level-2 { background:linear-gradient(135deg, #78350f, #92400e); }
+  .level-3 { background:linear-gradient(135deg, #4c1d95, #6d28d9); }
+  .level-4 { background:linear-gradient(135deg, #0c4a6e, #0369a1); }
+  .level-5 { background:linear-gradient(135deg, #831843, #be185d); border:2px solid #f9a8d4; }
+
+  .level-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .level-header .emoji { font-size:36px; }
+  .level-header h3 { margin:0; }
+  .level-header .tag { font-size:13px; opacity:0.8; display:block; }
+
+  .level-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .level-grid .label { font-weight:600; margin-bottom:6px; }
+  .level-grid p, .level-grid ul { font-size:14px; margin:0; }
+  .level-grid ul { padding:0 16px; }
+
+  .level-1 .label { color:#6ee7b7; }
+  .level-2 .label { color:#fcd34d; }
+  .level-3 .label { color:#c4b5fd; }
+  .level-4 .label { color:#7dd3fc; }
+  .level-5 .label { color:#fbcfe8; }
+  .level-1 h3 { color:#6ee7b7; }
+  .level-2 h3 { color:#fcd34d; }
+  .level-3 h3 { color:#c4b5fd; }
+  .level-4 h3 { color:#7dd3fc; }
+  .level-5 h3 { color:#fbcfe8; }
+
+  /* Section divider */
+  .divider {
+    text-align:center; margin:48px 0 32px; font-size:20px; color:#7c3aed;
+    font-weight:700; letter-spacing:0.05em;
+  }
+  .divider::before, .divider::after {
+    content:''; display:inline-block; width:60px; height:2px;
+    background:#334155; vertical-align:middle; margin:0 16px;
+  }
+
+  @media (max-width:640px) {
+    .level-grid { grid-template-columns:1fr; }
+    .systems { grid-template-columns:1fr; }
+    .flow { flex-direction:column; align-items:center; }
+    .flow-arrow { transform:rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🧙 ארתור והעולם הקסום</h1>
+<p class="subtitle">מסמך עיצוב משחק Roblox - ארכיטקטורה ושלבים</p>
+
+<!-- Architecture -->
+<div class="arch-section">
+  <h2>🏗️ מבנה המשחק</h2>
+  <div class="arch-tree">🏠 Lobby (אזור פתיחה)
+ ├── 🧙 התאמת דמות (Character Customization)
+ ├── 🐾 חיות מחמד (Pet Display)
+ ├── 🏪 חנות (Shop - Robux)
+ ├── 📊 לוח תוצאות (Leaderboard)
+ └── 🚪 פורטלים לשלבים (Level Portals)
+
+📖 שלבים (Linear Progression)
+ ├── 🌟 שלב 1: יער הסוכריות
+ ├── 🌟 שלב 2: נהר השוקולד
+ ├── 🌟 שלב 3: מערת הג'לי
+ ├── 🌟 שלב 4: עולם העננים
+ └── 🌟 שלב 5: ארמון הבלונים (בוס סופי)
+
+⚙️ מערכות גלובליות
+ ├── 💰 מערכת מטבעות ואיסוף
+ ├── 🐾 מערכת חיות מחמד
+ ├── 🎁 פרסים יומיים (Daily Rewards)
+ ├── 💾 שמירת התקדמות (DataStore)
+ ├── 🪄 מערכת קסמים וכוחות
+ └── 🤝 מולטיפלייר Co-op</div>
+</div>
+
+<!-- Flow -->
+<div class="arch-section">
+  <h2>🔄 זרימת המשחק</h2>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="icon">🚀</div>
+      <div class="label">כניסה</div>
+      <div class="desc">לובי + התאמת דמות</div>
+    </div>
+    <div class="flow-arrow">←</div>
+    <div class="flow-step blue">
+      <div class="icon">🗺️</div>
+      <div class="label">שלב</div>
+      <div class="desc">חידות + אויבים + איסוף</div>
+    </div>
+    <div class="flow-arrow">←</div>
+    <div class="flow-step green">
+      <div class="icon">🏆</div>
+      <div class="label">סיום שלב</div>
+      <div class="desc">פרסים + שמירה</div>
+    </div>
+    <div class="flow-arrow">←</div>
+    <div class="flow-step amber">
+      <div class="icon">🔓</div>
+      <div class="label">פתיחת הבא</div>
+      <div class="desc">שלב חדש נפתח</div>
+    </div>
+  </div>
+</div>
+
+<!-- Systems -->
+<div class="arch-section">
+  <h2>🧩 מערכות ליבה</h2>
+  <div class="systems">
+    <div class="system-card">
+      <h4 style="color:#c4b5fd;">🪄 מערכת קסמים</h4>
+      <ul>
+        <li>קסמים צבעוניים (תקיפה)</li>
+        <li>מגן קסום (הגנה)</li>
+        <li>היעלמות (חמקנות)</li>
+        <li>שליטה באלמנטים (מתקדם)</li>
+        <li>שדרוג קסמים עם התקדמות</li>
+      </ul>
+    </div>
+    <div class="system-card blue">
+      <h4 style="color:#93c5fd;">🐾 מערכת חיות מחמד</h4>
+      <ul>
+        <li>איסוף חיות בשלבים</li>
+        <li>רמות: Common → Uncommon → Rare → Epic → Legendary</li>
+        <li>כוחות מיוחדים לכל חיה</li>
+        <li>הצגה בלובי</li>
+      </ul>
+    </div>
+    <div class="system-card green">
+      <h4 style="color:#86efac;">💰 מערכת כלכלה</h4>
+      <ul>
+        <li>מטבעות זהב (in-game)</li>
+        <li>חנות עם Robux</li>
+        <li>פרסים יומיים</li>
+        <li>אוצרות סודיים בשלבים</li>
+      </ul>
+    </div>
+    <div class="system-card amber">
+      <h4 style="color:#fcd34d;">💾 שמירה והתקדמות</h4>
+      <ul>
+        <li>DataStore לשמירת מצב</li>
+        <li>שלב נוכחי + מטבעות</li>
+        <li>חיות מחמד שנאספו</li>
+        <li>פריטים שנקנו</li>
+        <li>לוח תוצאות גלובלי</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="divider">🗺️ עיצוב השלבים</div>
+
+<!-- Level 1 -->
+<div class="level level-1">
+  <div class="level-header">
+    <span class="emoji">🌲</span>
+    <div>
+      <h3>שלב 1: יער הסוכריות המתגלגלות</h3>
+      <span class="tag">שלב הדרכה + הכרות עם המכניקות</span>
+    </div>
+  </div>
+  <div class="level-grid">
+    <div>
+      <div class="label">🏞️ סביבה</div>
+      <p>יער קסום עם עצי סוכריות ענקיים, שבילים צבעוניים, פטריות מרשמלו זוהרות. תאורה חמה וירוקה.</p>
+    </div>
+    <div>
+      <div class="label">🧩 אתגרים</div>
+      <ul>
+        <li>חידת הצבעים - הדלקת 5 סוכריות בסדר (אדום→כתום→צהוב→ירוק→סגול)</li>
+        <li>מעברים על גשרי סוכריות מתנדנדים</li>
+        <li>איסוף 3 מפתחות פיזור</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">👻 אויבים</div>
+      <p>רוחות הסוכר (לבנות) - מסתובבות במעגלים. מנצחים אותן ע"י הצעת ממתק מתאים.</p>
+    </div>
+    <div>
+      <div class="label">🎁 פרסים</div>
+      <ul>
+        <li>🎈 בלון זהב #1</li>
+        <li>🪄 לימוד קסם: "פיצוץ צבעוני"</li>
+        <li>🐾 חיה: גור סוכריה (Common)</li>
+        <li>💰 50 מטבעות זהב</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Level 2 -->
+<div class="level level-2">
+  <div class="level-header">
+    <span class="emoji">🍫</span>
+    <div>
+      <h3>שלב 2: נהר השוקולד המבעבע</h3>
+      <span class="tag">פלטפורמות + קפיצות + חידת הראי</span>
+    </div>
+  </div>
+  <div class="level-grid">
+    <div>
+      <div class="label">🏞️ סביבה</div>
+      <p>נהר שוקולד מבעבע עם מפלים חומים, גשרים שבורים, גושי מרשמלו צפים. אדי שוקולד באוויר.</p>
+    </div>
+    <div>
+      <div class="label">🧩 אתגרים</div>
+      <ul>
+        <li>קפיצות על מרשמלו (לבן=יציב, ורוד=שוקע!)</li>
+        <li>חידת הראי - העתקת תבנית ממתקים</li>
+        <li>איסוף 3 שרביטים קסם</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">👻 אויבים</div>
+      <p>רוחות השוקולד (חומות) - מסתתרות ומפתיעות. מנצחים ע"י הטלת קסם אור.</p>
+    </div>
+    <div>
+      <div class="label">🎁 פרסים</div>
+      <ul>
+        <li>🎈 בלון זהב #2</li>
+        <li>✨ שרביט סוכריית הכוכב</li>
+        <li>🐾 חיה: דג שוקולד (Uncommon)</li>
+        <li>💰 75 מטבעות זהב</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Level 3 -->
+<div class="level level-3">
+  <div class="level-header">
+    <span class="emoji">🌈</span>
+    <div>
+      <h3>שלב 3: מערת הג'לי המנצנצת</h3>
+      <span class="tag">מבוך חשוך + חידות רמזים</span>
+    </div>
+  </div>
+  <div class="level-grid">
+    <div>
+      <div class="label">🏞️ סביבה</div>
+      <p>מערה חשוכה עם ג'לי צבעוני זוהר, רצפה קופצנית, קריסטלים מנצנצים. פנסי סוכריה על הקירות.</p>
+    </div>
+    <div>
+      <div class="label">🧩 אתגרים</div>
+      <ul>
+        <li>מבוך ג'לי - צעד לא נכון ונופלים!</li>
+        <li>קריאת רמזים (ציורי ממתקים על קירות)</li>
+        <li>חדר חידה: סידור אבני קסם</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">👻 אויבים</div>
+      <p>רוחות הג'לי (צבעוניות) - קופצות וחוסמות. מנצחים ע"י ריקוד קסום או זריקת ממתקים.</p>
+    </div>
+    <div>
+      <div class="label">🎁 פרסים</div>
+      <ul>
+        <li>🎈 בלון זהב #3</li>
+        <li>🪄 קסם חדש: "אור הממתקים"</li>
+        <li>🐾 חיה: עטלף ג'לי (Rare)</li>
+        <li>💰 100 מטבעות זהב</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Level 4 -->
+<div class="level level-4">
+  <div class="level-header">
+    <span class="emoji">☁️</span>
+    <div>
+      <h3>שלב 4: עולם העננים הקסומים</h3>
+      <span class="tag">פלטפורמות גבוהות + שיתוף פעולה + מיני-משחקים</span>
+    </div>
+  </div>
+  <div class="level-grid">
+    <div>
+      <div class="label">🏞️ סביבה</div>
+      <p>שמיים ורודים-כתומים, עננים ענקיים רכים, קשתות בענן, כוכבי סוכר נוצצים. ארמונות ענן מרחפים.</p>
+    </div>
+    <div>
+      <div class="label">🧩 אתגרים</div>
+      <ul>
+        <li>קפיצות בין עננים נעים</li>
+        <li>מיני-משחק: מירוץ על קשת בענן</li>
+        <li>חידת שיתוף פעולה (2 שחקנים לוחצים מתגים)</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">👻 אויבים</div>
+      <p>רוחות הרוח (שקופות) - דוחפות שחקנים מעננים. מנצחים ע"י שליטה באלמנטים + להפוך לחברים.</p>
+    </div>
+    <div>
+      <div class="label">🎁 פרסים</div>
+      <ul>
+        <li>🎈 בלון זהב #4</li>
+        <li>🪄 קסם חדש: "כנפי ענן" (ריחוף זמני)</li>
+        <li>🐾 חיה: פניקס סוכר (Epic)</li>
+        <li>💰 150 מטבעות זהב</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Level 5 -->
+<div class="level level-5">
+  <div class="level-header">
+    <span class="emoji">🏰</span>
+    <div>
+      <h3>שלב 5: ארמון הבלונים - הקרב הסופי!</h3>
+      <span class="tag">בוס סופי + כל הקסמים + סיום הסיפור</span>
+    </div>
+  </div>
+  <div class="level-grid">
+    <div>
+      <div class="label">🏞️ סביבה</div>
+      <p>ארמון ענק של בלונים וממתקים, חדרים מסתוריים, מגדלים צבעוניים, גן קסום עם מזרקת שוקולד.</p>
+    </div>
+    <div>
+      <div class="label">🧩 אתגרים</div>
+      <ul>
+        <li>חדרי חידות מורכבים (שילוב כל הסוגים)</li>
+        <li>🔥 בוס סופי: "מלך רוחות הרפאים"</li>
+        <li>שימוש בכל הקסמים שנלמדו</li>
+        <li>הדלקת לפיד המסיבה הקסום!</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">👻 בוס סופי</div>
+      <p>מלך רוחות הרפאים - לא רע, רק בודד! 3 שלבי קרב: חידה → ריקוד קסום → הפיכה לחבר. בסוף הוא מצטרף למסיבה!</p>
+    </div>
+    <div>
+      <div class="label">🎁 פרסים</div>
+      <ul>
+        <li>🎈 בלון זהב #5 (השלמת האוסף!)</li>
+        <li>🪄 קסם אולטימטיבי: "פיצוץ המסיבה"</li>
+        <li>🐾 חיה: דרקון ממתק (Legendary!)</li>
+        <li>💰 300 מטבעות זהב</li>
+        <li>🏆 תואר "מציל המסיבה"</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
